@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced School Timetable System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .setup-section {
+            background: #f9fafb;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .setup-section h2 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        input, select {
+            padding: 11px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        input[type="text"], input[type="time"], select {
+            flex: 1;
+            min-width: 140px;
+        }
+
+        button {
+            padding: 11px 22px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button.remove, button.delete {
+            background: #ef4444;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        button.edit {
+            background: #f59e0b;
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .item-list {
+            margin-top: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #374151;
+            font-size: 15px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .item-details {
+            font-size: 13px;
+            color: #6b7280;
+            margin-top: 8px;
+        }
+
+        .assignment-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-right: 6px;
+            margin-bottom: 4px;
+        }
+
+        .week-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+        }
+
+        .week-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .week-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .week-controls button {
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .timetable-wrapper {
+            overflow-x: auto;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #374151;
+            color: white;
+            font-weight: 600;
+            padding: 14px;
+        }
+
+        th.time-col {
+            width: 110px;
+        }
+
+        td.time-cell {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        td.slot {
+            min-width: 160px;
+            height: 80px;
+            cursor: pointer;
+            vertical-align: top;
+            padding: 8px;
+            transition: background 0.2s;
+        }
+
+        td.slot:hover {
+            background: #f3f4f6;
+        }
+
+        .slot-content {
+            font-size: 13px;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .slot-subject {
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .slot-teacher {
+            color: #6b7280;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .slot-class {
+            color: #9ca3af;
+            font-size: 11px;
+        }
+
+        .slot.filled {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+        }
+
+        .slot.conflict {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            margin-bottom: 20px;
+            color: #1f2937;
+            font-size: 22px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group select, .form-group input {
+            width: 100%;
+        }
+
+        .checkbox-group {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px;
+        }
+
+        .checkbox-item {
+            padding: 8px;
+            margin-bottom: 4px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #f3f4f6;
+        }
+
+        .checkbox-item label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: auto;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+
+        .cancel-btn {
+            background: #6b7280;
+        }
+
+        .alert {
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            border: 1px solid #ef4444;
+            color: #991b1b;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            border: 1px solid #fbbf24;
+            color: #92400e;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #3b82f6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            color: #1e40af;
+            margin-bottom: 8px;
+        }
+
+        .quick-assign-section {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .quick-assign-section h3 {
+            color: #92400e;
+            margin-bottom: 15px;
+        }
+
+        .quick-assign-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .quick-option {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            border: 2px solid #e5e7eb;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .quick-option.selected {
+            border-color: #667eea;
+            background: #eff6ff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        @media print {
+            .tabs, .week-controls, .action-buttons, button, .info-box {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Advanced School Timetable System</h1>
+            <p>Assign teachers to classes & subjects upfront, then schedule weekly in seconds</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('setup')">⚙️ Setup</button>
+            <button class="tab" onclick="switchTab('assignments')">👥 Teacher Assignments</button>
+            <button class="tab" onclick="switchTab('timetable')">📅 Weekly Timetable</button>
+        </div>
+
+        <!-- SETUP TAB -->
+        <div id="setupTab" class="tab-content active">
+            <div class="info-box">
+                <h4>📋 Step 1: Basic Setup</h4>
+                <p>First, add your basic data: classes, subjects, and time slots. Then move to Teacher Assignments tab.</p>
+            </div>
+
+            <div class="setup-section">
+                <h2>🎓 Classes</h2>
+                <div class="input-row">
+                    <input type="text" id="className" placeholder="Enter class name (e.g., Grade 5A)">
+                    <button onclick="addClass()">Add Class</button>
+                </div>
+                <div class="item-list" id="classList"></div>
+            </div>
+
+            <div class="setup-section">
+                <h2>📖 Subjects</h2>
+                <div class="input-row">
+                    <input type="text" id="subjectName" placeholder="Enter subject name">
+                    <button onclick="addSubject()">Add Subject</button>
+                </div>
+                <div class="item-list" id="subjectList"></div>
+            </div>
+
+            <div class="setup-section">
+                <h2>⏰ Time Slots</h2>
+                <div class="input-row">
+                    <input type="time" id="slotStart" placeholder="Start time">
+                    <input type="time" id="slotEnd" placeholder="End time">
+                    <button onclick="addTimeSlot()">Add Time Slot</button>
+                </div>
+                <div class="item-list" id="timeSlotList"></div>
+            </div>
+        </div>
+
+        <!-- ASSIGNMENTS TAB -->
+        <div id="assignmentsTab" class="tab-content">
+            <div class="info-box">
+                <h4>📋 Step 2: Assign Teachers</h4>
+                <p>Add teachers and assign which classes and subjects they teach. This makes weekly scheduling super fast!</p>
+            </div>
+
+            <div class="setup-section">
+                <h2>👨‍🏫 Add New Teacher</h2>
+                <div class="input-row">
+                    <input type="text" id="teacherName" placeholder="Enter teacher name">
+                    <button onclick="openTeacherAssignmentModal()">Add Teacher & Assign Classes</button>
+                </div>
+            </div>
+
+            <div class="setup-section">
+                <h2>👥 All Teachers & Their Assignments</h2>
+                <div class="item-list" id="teacherList"></div>
+            </div>
+        </div>
+
+        <!-- TIMETABLE TAB -->
+        <div id="timetableTab" class="tab-content">
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Total Scheduled</div>
+                    <div class="stat-value" id="totalClasses">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">This Week</div>
+                    <div class="stat-value" id="weekClasses">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Conflicts</div>
+                    <div class="stat-value" id="conflictCount">0</div>
+                </div>
+            </div>
+
+            <div class="week-header">
+                <button onclick="previousWeek()">← Previous</button>
+                <h2 id="weekDisplay">Week of January 1, 2024</h2>
+                <div class="week-controls">
+                    <button onclick="nextWeek()">Next →</button>
+                    <button onclick="clearWeek()">Clear Week</button>
+                </div>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <div class="timetable-wrapper">
+                <table id="timetable">
+                    <thead>
+                        <tr>
+                            <th class="time-col">Time</th>
+                            <th>Monday</th>
+                            <th>Tuesday</th>
+                            <th>Wednesday</th>
+                            <th>Thursday</th>
+                            <th>Friday</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="exportToCSV()">📄 Export CSV</button>
+                <button onclick="printSchedule()">🖨️ Print</button>
+                <button onclick="resetAll()">🔄 Reset All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Assignment Modal -->
+    <div id="assignmentModal" class="modal">
+        <div class="modal-content">
+            <h3 id="assignmentModalTitle">Assign Teacher to Classes & Subjects</h3>
+            <div id="assignmentAlert"></div>
+            
+            <div class="form-group">
+                <label>Teacher Name:</label>
+                <input type="text" id="modalTeacherName" placeholder="Enter teacher name">
+            </div>
+
+            <div class="form-group">
+                <label>Select Classes This Teacher Teaches:</label>
+                <div class="checkbox-group" id="classCheckboxes"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Select Subjects This Teacher Teaches:</label>
+                <div class="checkbox-group" id="subjectCheckboxes"></div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeAssignmentModal()">Cancel</button>
+                <button onclick="saveTeacherAssignment()">Save Teacher</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Class Modal -->
+    <div id="scheduleModal" class="modal">
+        <div class="modal-content">
+            <h3>Quick Schedule</h3>
+            <div id="scheduleAlert"></div>
+
+            <div class="quick-assign-section">
+                <h3>📌 Available Teachers for This Slot</h3>
+                <p style="font-size:13px;color:#92400e;margin-bottom:15px;">Click a teacher to see their available class-subject combinations</p>
+                <div id="availableTeachers"></div>
+            </div>
+
+            <div class="form-group" id="assignmentOptions" style="display:none;">
+                <label>Select Class & Subject:</label>
+                <div id="quickAssignOptions" class="quick-assign-grid"></div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="cancel-btn" onclick="closeScheduleModal()">Cancel</button>
+                <button class="delete" id="deleteBtn" onclick="deleteScheduledClass()" style="display:none;">Delete</button>
+                <button onclick="saveQuickSchedule()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Database
+        class DB {
+            static get(key) {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : null;
+            }
+            static set(key, value) {
+                localStorage.setItem(key, JSON.stringify(value));
+            }
+            static clear() {
+                localStorage.clear();
+            }
+        }
+
+        // Data
+        let classes = DB.get('classes') || [];
+        let subjects = DB.get('subjects') || [];
+        let teachers = DB.get('teachers') || [];
+        let timeSlots = DB.get('timeSlots') || [];
+        let schedule = DB.get('schedule') || {};
+        let currentWeekStart = new Date();
+        let currentSlot = null;
+        let selectedTeacher = null;
+        let selectedOption = null;
+        let editingTeacher = null;
+        // Global handlers to catch errors and promise rejections so DevTools
+        // doesn't automatically pause script execution on navigation.
+        window.addEventListener('error', e => {
+            try {
+                console.error('Caught error:', e.error || e.message);
+                e.preventDefault();
+            } catch (err) {
+                // swallow
+            }
+        });
+
+        window.addEventListener('unhandledrejection', e => {
+            try {
+                console.error('Unhandled promise rejection:', e.reason);
+                e.preventDefault();
+            } catch (err) {
+                // swallow
+            }
+        });
+
+        currentWeekStart.setDate(currentWeekStart.getDate() - currentWeekStart.getDay() + 1);
+
+        function init() {
+            updateWeekDisplay();
+            renderAll();
+            updateStats();
+        }
+
+        function renderAll() {
+            renderClasses();
+            renderSubjects();
+            renderTimeSlots();
+            renderTeachers();
+            renderTimetable();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            // Find the tab button that triggers this tab and mark it active (avoid using global `event`).
+            const tabButtons = Array.from(document.querySelectorAll('.tab'));
+            const btn = tabButtons.find(b => {
+                const attr = b.getAttribute('onclick') || '';
+                return attr.includes("switchTab('" + tabName + "')") || attr.includes('switchTab("' + tabName + '")');
+            });
+            if (btn) btn.classList.add('active');
+            const content = document.getElementById(tabName + 'Tab');
+            if (content) content.classList.add('active');
+        }
+
+        // Classes
+        function addClass() {
+            const name = document.getElementById('className').value.trim();
+            if (!name) return alert('Enter class name');
+            if (classes.includes(name)) return alert('Class exists');
+            classes.push(name);
+            DB.set('classes', classes);
+            document.getElementById('className').value = '';
+            renderClasses();
+        }
+
+        function removeClass(name) {
+            if (!confirm(`Remove ${name}?`)) return;
+            classes = classes.filter(c => c !== name);
+            DB.set('classes', classes);
+            renderClasses();
+        }
+
+        function renderClasses() {
+            const list = document.getElementById('classList');
+            if (classes.length === 0) {
+                list.innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;">No classes added yet</div>';
+                return;
+            }
+            list.innerHTML = classes.map(c => `
+                <div class="item">
+                    <div class="item-header">
+                        <span class="item-name">${esc(c)}</span>
+                        <button class="remove" onclick="removeClass('${esc(c)}')">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Subjects
+        function addSubject() {
+            const name = document.getElementById('subjectName').value.trim();
+            if (!name) return alert('Enter subject name');
+            if (subjects.includes(name)) return alert('Subject exists');
+            subjects.push(name);
+            DB.set('subjects', subjects);
+            document.getElementById('subjectName').value = '';
+            renderSubjects();
+        }
+
+        function removeSubject(name) {
+            if (!confirm(`Remove ${name}?`)) return;
+            subjects = subjects.filter(s => s !== name);
+            DB.set('subjects', subjects);
+            renderSubjects();
+        }
+
+        function renderSubjects() {
+            const list = document.getElementById('subjectList');
+            if (subjects.length === 0) {
+                list.innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;">No subjects added yet</div>';
+                return;
+            }
+            list.innerHTML = subjects.map(s => `
+                <div class="item">
+                    <div class="item-header">
+                        <span class="item-name">${esc(s)}</span>
+                        <button class="remove" onclick="removeSubject('${esc(s)}')">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Time Slots
+        function addTimeSlot() {
+            const start = document.getElementById('slotStart').value;
+            const end = document.getElementById('slotEnd').value;
+            if (!start || !end) return alert('Enter both times');
+            if (start >= end) return alert('End must be after start');
+            const slot = { start, end };
+            if (timeSlots.some(s => s.start === start && s.end === end)) return alert('Slot exists');
+            timeSlots.push(slot);
+            timeSlots.sort((a, b) => a.start.localeCompare(b.start));
+            DB.set('timeSlots', timeSlots);
+            document.getElementById('slotStart').value = '';
+            document.getElementById('slotEnd').value = '';
+            renderTimeSlots();
+            renderTimetable();
+        }
+
+        function removeTimeSlot(index) {
+            if (!confirm('Remove this slot?')) return;
+            timeSlots.splice(index, 1);
+            DB.set('timeSlots', timeSlots);
+            renderTimeSlots();
+            renderTimetable();
+        }
+
+        function renderTimeSlots() {
+            const list = document.getElementById('timeSlotList');
+            if (timeSlots.length === 0) {
+                list.innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;">No time slots added yet</div>';
+                return;
+            }
+            list.innerHTML = timeSlots.map((s, i) => `
+                <div class="item">
+                    <div class="item-header">
+                        <span class="item-name">${s.start} - ${s.end}</span>
+                        <button class="remove" onclick="removeTimeSlot(${i})">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Teachers
+        function openTeacherAssignmentModal(teacher = null) {
+            if (classes.length === 0 || subjects.length === 0) {
+                alert('Please add classes and subjects first in the Setup tab');
+                switchTab('setup');
+                return;
+            }
+
+            editingTeacher = teacher;
+            
+            if (teacher) {
+                document.getElementById('assignmentModalTitle').textContent = 'Edit Teacher Assignment';
+                document.getElementById('modalTeacherName').value = teacher.name;
+                document.getElementById('modalTeacherName').disabled = true;
+            } else {
+                document.getElementById('assignmentModalTitle').textContent = 'Add New Teacher';
+                const name = document.getElementById('teacherName').value.trim();
+                document.getElementById('modalTeacherName').value = name;
+                document.getElementById('modalTeacherName').disabled = false;
+            }
+
+            // Render class checkboxes
+            const classChecks = document.getElementById('classCheckboxes');
+            classChecks.innerHTML = classes.map(c => `
+                <div class="checkbox-item">
+                    <label>
+                        <input type="checkbox" value="${esc(c)}" 
+                            ${teacher && teacher.classes.includes(c) ? 'checked' : ''}>
+                        ${esc(c)}
+                    </label>
+                </div>
+            `).join('');
+
+            // Render subject checkboxes
+            const subjectChecks = document.getElementById('subjectCheckboxes');
+            subjectChecks.innerHTML = subjects.map(s => `
+                <div class="checkbox-item">
+                    <label>
+                        <input type="checkbox" value="${esc(s)}"
+                            ${teacher && teacher.subjects.includes(s) ? 'checked' : ''}>
+                        ${esc(s)}
+                    </label>
+                </div>
+            `).join('');
+
+            document.getElementById('assignmentAlert').innerHTML = '';
+            document.getElementById('assignmentModal').style.display = 'flex';
+        }
+
+        function closeAssignmentModal() {
+            document.getElementById('assignmentModal').style.display = 'none';
+            document.getElementById('teacherName').value = '';
+            editingTeacher = null;
+        }
+
+        function saveTeacherAssignment() {
+            const name = document.getElementById('modalTeacherName').value.trim();
+            if (!name) return alert('Enter teacher name');
+
+            const selectedClasses = Array.from(document.querySelectorAll('#classCheckboxes input:checked'))
+                .map(cb => cb.value);
+            const selectedSubjects = Array.from(document.querySelectorAll('#subjectCheckboxes input:checked'))
+                .map(cb => cb.value);
+
+            if (selectedClasses.length === 0) {
+                document.getElementById('assignmentAlert').innerHTML = 
+                    '<div class="alert alert-error">Please select at least one class</div>';
+                return;
+            }
+
+            if (selectedSubjects.length === 0) {
+                document.getElementById('assignmentAlert').innerHTML = 
+                    '<div class="alert alert-error">Please select at least one subject</div>';
+                return;
+            }
+
+            if (editingTeacher) {
+                // Update existing teacher
+                const index = teachers.findIndex(t => t.name === editingTeacher.name);
+                teachers[index] = {
+                    name: name,
+                    classes: selectedClasses,
+                    subjects: selectedSubjects
+                };
+            } else {
+                // Check if teacher exists
+                if (teachers.some(t => t.name === name)) {
+                    document.getElementById('assignmentAlert').innerHTML = 
+                        '<div class="alert alert-error">Teacher already exists</div>';
+                    return;
+                }
+                
+                teachers.push({
+                    name: name,
+                    classes: selectedClasses,
+                    subjects: selectedSubjects
+                });
+            }
+
+            DB.set('teachers', teachers);
+            closeAssignmentModal();
+            renderTeachers();
+            showAlert('Teacher saved successfully!', 'success');
+        }
+
+        function removeTeacher(name) {
+            if (!confirm(`Remove ${name}?`)) return;
+            teachers = teachers.filter(t => t.name !== name);
+            DB.set('teachers', teachers);
+            renderTeachers();
+        }
+
+        function renderTeachers() {
+            const list = document.getElementById('teacherList');
+            if (teachers.length === 0) {
+                list.innerHTML = '<div style="padding:40px;text-align:center;color:#9ca3af;">No teachers added yet</div>';
+                return;
+            }
+
+            list.innerHTML = teachers.map(t => `
+                <div class="item">
+                    <div class="item-header">
+                        <span class="item-name">👨‍🏫 ${esc(t.name)}</span>
+                        <div class="item-actions">
+                            <button class="edit" onclick='openTeacherAssignmentModal(${JSON.stringify(t)})'>Edit</button>
+                            <button class="remove" onclick="removeTeacher('${esc(t.name)}')">Remove</button>
+                        </div>
+                    </div>
+                    <div class="item-details">
+                        <div style="margin-bottom:8px;"><strong>Classes:</strong> 
+                            ${t.classes.map(c => `<span class="assignment-badge">${esc(c)}</span>`).join('')}
+                        </div>
+                        <div><strong>Subjects:</strong> 
+                            ${t.subjects.map(s => `<span class="assignment-badge">${esc(s)}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Week navigation
+        function nextWeek() {
+            currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+            updateWeekDisplay();
+            renderTimetable();
+            updateStats();
+        }
+
+        function previousWeek() {
+            currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+            updateWeekDisplay();
+            renderTimetable();
+            updateStats();
+        }
+
+        function updateWeekDisplay() {
+            const options = { month: 'long', day: 'numeric', year: 'numeric' };
+            const weekEnd = new Date(currentWeekStart);
+            weekEnd.setDate(weekEnd.getDate() + 4);
+            document.getElementById('weekDisplay').textContent = 
+                `Week of ${currentWeekStart.toLocaleDateString('en-US', options)}`;
+        }
+
+        function clearWeek() {
+            if (!confirm('Clear this week?')) return;
+            const weekKey = getWeekKey();
+            delete schedule[weekKey];
+            DB.set('schedule', schedule);
+            renderTimetable();
+            updateStats();
+            showAlert('Week cleared', 'success');
+        }
+
+        // Timetable
+        function renderTimetable() {
+            const tbody = document.getElementById('timetableBody');
+            
+            if (timeSlots.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="padding:60px;text-align:center;color:#9ca3af;">Add time slots in Setup tab first</td></tr>';
+                return;
+            }
+
+            const weekKey = getWeekKey();
+            const weekSchedule = schedule[weekKey] || {};
+
+            tbody.innerHTML = timeSlots.map((slot, slotIndex) => {
+                const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+                const cells = days.map((day, dayIndex) => {
+                    const cellKey = `${dayIndex}-${slotIndex}`;
+                    const cellData = weekSchedule[cellKey];
+                    const conflicts = cellData ? checkConflicts(weekKey, dayIndex, slotIndex, cellData) : [];
+                    
+                    return `
+                        <td class="slot ${cellData ? 'filled' : ''} ${conflicts.length > 0 ? 'conflict' : ''}"
+                            onclick="openScheduleModal(${dayIndex}, ${slotIndex})">
+                            ${cellData ? `
+                                <div class="slot-content">
+                                    <div class="slot-subject">${esc(cellData.subject)}</div>
+                                    <div class="slot-teacher">👨‍🏫 ${esc(cellData.teacher)}</div>
+                                    <div class="slot-class">🎓 ${esc(cellData.class)}</div>
+                                </div>
+                            ` : '<div style="color:#d1d5db;font-size:12px;">Click to schedule</div>'}
+                        </td>
+                    `;
+                }).join('');
+
+                return `
+                    <tr>
+                        <td class="time-cell">${slot.start}<br>${slot.end}</td>
+                        ${cells}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Schedule Modal
+        function openScheduleModal(day, slotIndex) {
+            if (teachers.length === 0) {
+                alert('Please add teachers in Teacher Assignments tab first');
+                switchTab('assignments');
+                return;
+            }
+
+            currentSlot = { day, slotIndex };
+            selectedTeacher = null;
+            selectedOption = null;
+
+            const weekKey = getWeekKey();
+            const cellKey = `${day}-${slotIndex}`;
+            const cellData = (schedule[weekKey] || {})[cellKey];
+
+            // Show available teachers (not busy at this time)
+            const busyTeachers = getBusyTeachers(weekKey, slotIndex);
+            const availableTeachers = teachers.filter(t => !busyTeachers.includes(t.name));
+
+            const teacherButtons = availableTeachers.map(t => `
+                <div class="quick-option" onclick="selectTeacher('${esc(t.name)}', event)">
+                    <div style="font-weight:600;margin-bottom:5px;">👨‍🏫 ${esc(t.name)}</div>
+                    <div style="font-size:12px;color:#6b7280;">
+                        ${t.classes.length} classes • ${t.subjects.length} subjects
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('availableTeachers').innerHTML = teacherButtons || 
+                '<div style="padding:20px;text-align:center;color:#9ca3af;">All teachers are busy at this time</div>';
+            
+            document.getElementById('assignmentOptions').style.display = 'none';
+            document.getElementById('deleteBtn').style.display = cellData ? 'block' : 'none';
+            document.getElementById('scheduleAlert').innerHTML = '';
+            document.getElementById('scheduleModal').style.display = 'flex';
+        }
+
+        function selectTeacher(teacherName, evt) {
+            selectedTeacher = teacherName;
+            const teacher = teachers.find(t => t.name === teacherName);
+            
+            // Highlight selected teacher
+            document.querySelectorAll('#availableTeachers .quick-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('selected');
+
+            // Show class-subject combinations
+            const weekKey = getWeekKey();
+            const busyClasses = getBusyClasses(weekKey, currentSlot.slotIndex);
+            
+            const options = [];
+            teacher.classes.forEach(cls => {
+                if (busyClasses.includes(cls)) return; // Skip busy classes
+                teacher.subjects.forEach(subj => {
+                    options.push({ class: cls, subject: subj });
+                });
+            });
+
+            if (options.length === 0) {
+                document.getElementById('scheduleAlert').innerHTML = 
+                    '<div class="alert alert-warning">All classes for this teacher are busy at this time</div>';
+                return;
+            }
+
+            const optionButtons = options.map((opt, idx) => `
+                <div class="quick-option" onclick="selectOption(${idx}, event)">
+                    <div style="font-weight:600;">🎓 ${esc(opt.class)}</div>
+                    <div style="font-size:13px;color:#6b7280;">📖 ${esc(opt.subject)}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('quickAssignOptions').innerHTML = optionButtons;
+            document.getElementById('quickAssignOptions').dataset.options = JSON.stringify(options);
+            document.getElementById('assignmentOptions').style.display = 'block';
+        }
+
+        function selectOption(index, evt) {
+            selectedOption = index;
+            document.querySelectorAll('#quickAssignOptions .quick-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            if (evt && evt.currentTarget) evt.currentTarget.classList.add('selected');
+        }
+
+        function saveQuickSchedule() {
+            if (!selectedTeacher || selectedOption === null) {
+                document.getElementById('scheduleAlert').innerHTML = 
+                    '<div class="alert alert-error">Please select a teacher and class-subject combination</div>';
+                return;
+            }
+
+            const options = JSON.parse(document.getElementById('quickAssignOptions').dataset.options);
+            const selected = options[selectedOption];
+
+            const weekKey = getWeekKey();
+            const cellKey = `${currentSlot.day}-${currentSlot.slotIndex}`;
+
+            if (!schedule[weekKey]) {
+                schedule[weekKey] = {};
+            }
+
+            schedule[weekKey][cellKey] = {
+                teacher: selectedTeacher,
+                class: selected.class,
+                subject: selected.subject
+            };
+
+            DB.set('schedule', schedule);
+            closeScheduleModal();
+            renderTimetable();
+            updateStats();
+            showAlert('Class scheduled!', 'success');
+        }
+
+        function deleteScheduledClass() {
+            if (!confirm('Delete this class?')) return;
+            const weekKey = getWeekKey();
+            const cellKey = `${currentSlot.day}-${currentSlot.slotIndex}`;
+            if (schedule[weekKey]) {
+                delete schedule[weekKey][cellKey];
+                DB.set('schedule', schedule);
+            }
+            closeScheduleModal();
+            renderTimetable();
+            updateStats();
+        }
+
+        function closeScheduleModal() {
+            document.getElementById('scheduleModal').style.display = 'none';
+            currentSlot = null;
+        }
+
+        // Helpers
+        function getBusyTeachers(weekKey, slotIndex) {
+            const weekSchedule = schedule[weekKey] || {};
+            const busy = [];
+            for (let day = 0; day < 5; day++) {
+                const cellKey = `${day}-${slotIndex}`;
+                const cellData = weekSchedule[cellKey];
+                if (cellData) busy.push(cellData.teacher);
+            }
+            return busy;
+        }
+
+        function getBusyClasses(weekKey, slotIndex) {
+            const weekSchedule = schedule[weekKey] || {};
+            const busy = [];
+            for (let day = 0; day < 5; day++) {
+                const cellKey = `${day}-${slotIndex}`;
+                const cellData = weekSchedule[cellKey];
+                if (cellData) busy.push(cellData.class);
+            }
+            return busy;
+        }
+
+        function checkConflicts(weekKey, day, slotIndex, newData) {
+            const conflicts = [];
+            const weekSchedule = schedule[weekKey] || {};
+            const cellKey = `${day}-${slotIndex}`;
+
+            for (let d = 0; d < 5; d++) {
+                const checkKey = `${d}-${slotIndex}`;
+                if (checkKey === cellKey) continue;
+                const existing = weekSchedule[checkKey];
+                if (!existing) continue;
+
+                if (existing.teacher === newData.teacher) {
+                    conflicts.push(`Teacher ${newData.teacher} is busy`);
+                }
+                if (existing.class === newData.class) {
+                    conflicts.push(`Class ${newData.class} is busy`);
+                }
+            }
+            return [...new Set(conflicts)];
+        }
+
+        function getWeekKey() {
+            return currentWeekStart.toISOString().split('T')[0];
+        }
+
+        function showAlert(msg, type) {
+            const container = document.getElementById('alertContainer');
+            container.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+            setTimeout(() => container.innerHTML = '', 4000);
+        }
+
+        function updateStats() {
+            let total = 0;
+            const weekKey = getWeekKey();
+            const weekSchedule = schedule[weekKey] || {};
+
+            for (let week in schedule) {
+                total += Object.keys(schedule[week]).length;
+            }
+
+            let conflicts = 0;
+            for (let day = 0; day < 5; day++) {
+                for (let slot = 0; slot < timeSlots.length; slot++) {
+                    const cellKey = `${day}-${slot}`;
+                    const cellData = weekSchedule[cellKey];
+                    if (cellData) {
+                        conflicts += checkConflicts(weekKey, day, slot, cellData).length;
+                    }
+                }
+            }
+
+            document.getElementById('totalClasses').textContent = total;
+            document.getElementById('weekClasses').textContent = Object.keys(weekSchedule).length;
+            document.getElementById('conflictCount').textContent = conflicts;
+        }
+
+        function esc(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function exportToCSV() {
+            const weekKey = getWeekKey();
+            const weekSchedule = schedule[weekKey] || {};
+            let csv = 'Time,Monday,Tuesday,Wednesday,Thursday,Friday\n';
+            
+            timeSlots.forEach((slot, slotIndex) => {
+                let row = `"${slot.start}-${slot.end}"`;
+                for (let day = 0; day < 5; day++) {
+                    const cellKey = `${day}-${slotIndex}`;
+                    const cellData = weekSchedule[cellKey];
+                    row += cellData ? `,"${cellData.class} - ${cellData.subject} - ${cellData.teacher}"` : ',""';
+                }
+                csv += row + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `timetable-${weekKey}.csv`;
+            a.click();
+        }
+
+        function printSchedule() {
+            window.print();
+        }
+
+        function resetAll() {
+            if (!confirm('Delete ALL data?')) return;
+            if (!confirm('This cannot be undone. Continue?')) return;
+            DB.clear();
+            location.reload();
+        }
+
+        // Init (wrapped to surface errors to user)
+        try {
+            init();
+        } catch (err) {
+            console.error(err);
+            alert('Initialization error: ' + (err && err.message ? err.message : err));
+        }
+
+        document.getElementById('assignmentModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('assignmentModal')) closeAssignmentModal();
+        });
+
+        document.getElementById('scheduleModal').addEventListener('click', e => {
+            if (e.target === document.getElementById('scheduleModal')) closeScheduleModal();
+        });
+    </script>
+</body>
+</html>
